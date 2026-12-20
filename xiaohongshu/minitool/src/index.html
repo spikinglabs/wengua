@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-Hans">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>问卦 · 读《周易》</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <div id="app">
   <header class="top">
     <div class="brand">
-      <span id="mark" class="mark" aria-hidden="true"></span>
+      <div id="mark" class="mark" aria-hidden="true"><div class="line yin"><span class="bar"></span><span class="bar"></span></div><div class="line yin"><span class="bar"></span><span class="bar"></span></div><div class="line yin"><span class="bar"></span><span class="bar"></span></div><div class="line yang"><span class="bar"></span></div><div class="line yin"><span class="bar"></span><span class="bar"></span></div><div class="line yin"><span class="bar"></span><span class="bar"></span></div></div>
       <div>
         <h1 data-t="title">问卦</h1>
         <p class="sub" data-t="subtitle">掷三枚铜钱，读《周易》原文</p>
@@ -30,6 +30,7 @@
       <p id="againNote" class="note" hidden></p>
       <p class="hint" data-t="privacy">问题只留在你的手机上，不上传，不保存。</p>
 
+      <p id="startup" class="hint" role="status">正在准备……若长时间没有反应，请退出后重新打开。</p>
       <div class="tabs" role="tablist">
         <button type="button" role="tab" data-method="coins" class="on" data-t="coins">掷铜钱</button>
         <button type="button" role="tab" data-method="yarrow" data-t="yarrow">蓍草</button>
@@ -43,19 +44,19 @@
         </div>
         <p id="tossInfo" class="toss-info"></p>
         <div id="building" class="hexagram building" aria-hidden="true"></div>
-        <button type="button" id="toss" class="primary"></button>
-        <button type="button" id="tossAll" class="link" data-t="tossAll">一次掷完</button>
+        <button type="button" id="toss" class="primary" disabled>掷铜钱</button>
+        <button type="button" id="tossAll" class="link" data-t="tossAll" disabled>一次掷完</button>
       </div>
 
       <div class="pane" data-pane="yarrow" hidden>
         <p class="hint" data-t="yarrowHint">大衍之数五十，其用四十有九。程序代你分蓍、挂一、揲四、归奇，十八变成卦。</p>
-        <button type="button" id="yarrowCast" class="primary" data-t="yarrowCast">揲蓍起卦</button>
+        <button type="button" id="yarrowCast" class="primary" data-t="yarrowCast" disabled>揲蓍起卦</button>
       </div>
 
       <div class="pane" data-pane="manual" hidden>
         <p class="hint" data-t="manualHint">用自己的铜钱掷六次，每次数一数有几个正面（记 3），其余是背面（记 2）。从最下面一爻填起。</p>
         <div id="manualRows" class="manual"></div>
-        <button type="button" id="manualCast" class="primary" data-t="manualCast">排卦</button>
+        <button type="button" id="manualCast" class="primary" data-t="manualCast" disabled>排卦</button>
       </div>
     </section>
 
@@ -99,6 +100,6 @@
   <div id="toast" class="toast" hidden></div>
   <canvas id="canvas" width="1080" height="1440" hidden></canvas>
 </div>
-<script src="app.js"></script>
+<script defer src="./app.js"></script>
 </body>
 </html>
