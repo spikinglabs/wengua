@@ -27,6 +27,10 @@ RED Skill 是一个 `SKILL.md`，读者从笔记里复制口令，装进自己�
 - 结果里有本卦、之卦、变爻，按朱熹考变占取出的经文和取辞的理由，以及每一卦的全文，可切换简体、繁体或附理雅各英译；
 - **保存卦图** 把卦图存到相册，**发一篇笔记** 带着卦图和经文打开发笔记页面。问题不会出现在卦图或笔记里。
 
+[在浏览器里试用小工具](https://wengua.allo.land/xiaohongshu/minitool/){ .md-button } [下载 wengua-minitool.zip](https://wengua.allo.land/wengua-minitool.zip){ .md-button }
+
+浏览器里的版本和 zip 里的文件完全一样；不在小红书里时，「保存卦图」和「发一篇笔记」两个按钮会隐藏。
+
 起卦用 `crypto.getRandomValues`，和问卦的其他产品一样。问题只留在手机上。
 
 构建并检查：
