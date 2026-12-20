@@ -239,7 +239,8 @@ function safeArea() {
           if (b && b.bottom) top = Math.max(top, b.bottom);
         }
       }
-      if (top > 0) document.documentElement.style.setProperty("--top", top + 8 + "px");
+      // The container told us where content may start: use it instead of the CSS safe-area fallback.
+      if (top > 0) $("app").style.paddingTop = top + 8 + "px";
     })
     .catch(() => undefined);
 }
@@ -648,10 +649,20 @@ function noteBody(): string {
   return lines.join("\n").slice(0, 1000);
 }
 
+/** The card as a temp file when the container offers one (recommended for large images), else a data URI. */
+function cardFile(): Promise<string> {
+  const data = card();
+  const write = api("writeTempFile");
+  if (!write) return Promise.resolve(data);
+  return write({ data }).then((r: any) => (r && r.filePath) || data, () => data);
+}
+
 function saveImage() {
   const save = api("saveImageToPhotosAlbum");
   if (!save) return toast(t("noBridge"));
-  save({ filePath: card() }).then(() => toast(t("saved")), () => toast(t("saveFail")));
+  cardFile()
+    .then((filePath) => save({ filePath }))
+    .then(() => toast(t("saved")), () => toast(t("saveFail")));
 }
 
 function postNote() {
@@ -659,12 +670,14 @@ function postNote() {
   if (!post) return toast(t("noBridge"));
   const r = state.reading!;
   const title = t("noteTitle", hexName(r.primary)).slice(0, 20);
-  post({
-    title,
-    content: noteBody(),
-    pageType: "photo_publish",
-    mediaInfo: { image_resources: [{ url: card() }] },
-  }).catch(() => toast(t("postFail")));
+  cardFile()
+    .then((url) => post({
+      title,
+      content: noteBody(),
+      pageType: "photo_publish",
+      mediaInfo: { image_resources: [{ url }] },
+    }))
+    .catch(() => toast(t("postFail")));
 }
 
 // ---------------------------------------------------------------- start
@@ -687,6 +700,9 @@ function init() {
   $("postNote").addEventListener("click", postNote);
   safeArea();
   renderStatic();
+  // Ready: open the actions that need JS.
+  ["toss", "tossAll", "yarrowCast", "manualCast"].forEach((id) => $(id).removeAttribute("disabled"));
+  $("startup").hidden = true;
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

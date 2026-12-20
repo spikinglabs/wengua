@@ -37,7 +37,7 @@ await build({
   target: ["es2017", "chrome61", "safari15"],
   charset: "utf8",
   legalComments: "none",
-  banner: { js: `/* Wengua 问卦 mini tool ${version}. Code MIT; classical texts public domain; dataset CC BY-SA 4.0. https://github.com/spikinglabs/wengua */` },
+  banner: { js: `/* Wengua 问卦 mini tool ${version}. Code MIT; classical texts public domain; dataset CC BY-SA 4.0. github.com/spikinglabs/wengua */` },
   plugins: [pruneData],
   outfile: join(pkg, "app.js"),
 });
