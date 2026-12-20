@@ -33,12 +33,21 @@ const ZH_HANS: Strings = {
   coins: "掷铜钱", yarrow: "蓍草", manual: "自己掷",
   coinsSub: "最常用", yarrowSub: "古法，一步完成", manualSub: "用手里的铜钱",
   choose: "选一种起卦方式",
-  step1: "想一件心事，写下来也行", step2: "选一种起卦方式，得到六爻", step3: "读卦：看卦象、变爻和原文",
+  step1: "想一件心事，写下来也行", step2: "选一种起卦方式，得到六爻", step3: "看结果：读这一卦的卦辞和爻辞",
+  youGot: "你起到的是",
+  gua: (n: string) => `「${n}」卦`,
+  saying: "卦辞",
+  focus: "这次重点读的爻辞",
+  alsoRead: "也可以看",
+  becomes: (n: string) => `变成「${n}」卦`,
+  think: "想一想",
+  thinkQ: "把上面的原文放在你那件心事上，慢慢读两遍：哪一句让你想到了什么？",
+  thinkNoQ: "把上面的原文慢慢读两遍：哪一句让你想到了最近的什么事？",
   howTitle: "怎么看这一卦",
   how1: "本卦：起出的卦，六爻从下往上排。",
   how2: "变爻：标 ○ 的是老阳，标 × 的是老阴，它们会变成相反的爻。",
   how3: "之卦：变爻都变过之后得到的卦，有变爻才有。",
-  how4: "这次读的经文：按朱熹《易学启蒙》的规则，从卦辞、爻辞里选出这次要读的句子，标「主」的先读。",
+  how4: "重点：按朱熹《易学启蒙》的规则，从卦辞、爻辞里选出这次要读的句子。",
   how5: "读完原文，想想它和你那件心事有什么关联。点「全文」可以读整卦。",
   coinsHint: "心里想着问题，掷六次，每次三枚，从下往上成卦。",
   tossAll: "一次掷完",
@@ -51,7 +60,6 @@ const ZH_HANS: Strings = {
   manualCast: "排卦",
   lineN: (p: number) => ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"][p - 1]!,
   heads: (n: number) => `${n} 个正面`,
-  toRead: "这次读的经文",
   ruleBy: "选句规则（朱熹）：",
   judgment: "卦辞",
   noChange: "六爻皆不变",
@@ -70,7 +78,6 @@ const ZH_HANS: Strings = {
   audit: (m: string) => `${m}起卦 · 系统安全随机数 · 本机完成`,
   auditManual: "按你自己掷的结果排卦 · 本机完成",
   mCoins: "三钱法", mYarrow: "大衍筮法",
-  role: (r: string) => (ROLE_ZH_HANS as any)[r] || "",
   noteTitle: (h: string) => `今日读《易》：${h}卦`,
   cardFoot: "《周易》原文 · 取辞据朱熹《易学启蒙》 · 问卦 Wengua",
   reflect: "《周易》是中国最古老的经典之一，群经之首。这里按古人的方法起卦，是为了读原文、亲近传统文化，也借卦象想一想自己的事。",
@@ -87,12 +94,20 @@ const ZH_HANT: Strings = {
   coins: "擲銅錢", yarrow: "蓍草", manual: "自己擲",
   coinsSub: "最常用", yarrowSub: "古法，一步完成", manualSub: "用手裏的銅錢",
   choose: "選一種起卦方式",
-  step1: "想一件心事，寫下來也行", step2: "選一種起卦方式，得到六爻", step3: "讀卦：看卦象、變爻和原文",
+  step1: "想一件心事，寫下來也行", step2: "選一種起卦方式，得到六爻", step3: "看結果：讀這一卦的卦辭和爻辭",
+  youGot: "你起到的是",
+  saying: "卦辭",
+  focus: "這次重點讀的爻辭",
+  alsoRead: "也可以看",
+  becomes: (n: string) => `變成「${n}」卦`,
+  think: "想一想",
+  thinkQ: "把上面的原文放在你那件心事上，慢慢讀兩遍：哪一句讓你想到了什麼？",
+  thinkNoQ: "把上面的原文慢慢讀兩遍：哪一句讓你想到了最近的什麼事？",
   howTitle: "怎麼看這一卦",
   how1: "本卦：起出的卦，六爻從下往上排。",
   how2: "變爻：標 ○ 的是老陽，標 × 的是老陰，它們會變成相反的爻。",
   how3: "之卦：變爻都變過之後得到的卦，有變爻才有。",
-  how4: "這次讀的經文：按朱熹《易學啓蒙》的規則，從卦辭、爻辭裏選出這次要讀的句子，標「主」的先讀。",
+  how4: "重點：按朱熹《易學啓蒙》的規則，從卦辭、爻辭裏選出這次要讀的句子。",
   how5: "讀完原文，想想它和你那件心事有什麼關聯。點「全文」可以讀整卦。",
   coinsHint: "心裏想着問題，擲六次，每次三枚，從下往上成卦。",
   tossAll: "一次擲完",
@@ -103,7 +118,6 @@ const ZH_HANT: Strings = {
   manualHint: "用自己的銅錢擲六次，每次數一數有幾個正面（記 3），其餘是背面（記 2）。從最下面一爻填起。",
   lineN: (p: number) => ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"][p - 1]!,
   heads: (n: number) => `${n} 個正面`,
-  toRead: "這次讀的經文",
   ruleBy: "選句規則（朱熹）：",
   judgment: "卦辭",
   noChange: "六爻皆不變",
@@ -119,7 +133,6 @@ const ZH_HANT: Strings = {
   audit: (m: string) => `${m}起卦 · 系統安全隨機數 · 本機完成`,
   auditManual: "按你自己擲的結果排卦 · 本機完成",
   mCoins: "三錢法", mYarrow: "大衍筮法",
-  role: (r: string) => (ROLE_ZH_HANT as any)[r] || "",
   noteTitle: (h: string) => `今日讀《易》：${h}卦`,
   cardFoot: "《周易》原文 · 取辭據朱熹《易學啓蒙》 · 問卦 Wengua",
   reflect: "《周易》是中國最古老的經典之一，群經之首。這裏按古人的方法起卦，是為了讀原文、親近傳統文化，也借卦象想一想自己的事。",
@@ -135,12 +148,21 @@ const EN: Strings = {
   coins: "Coins", yarrow: "Yarrow", manual: "My coins",
   coinsSub: "most common", yarrowSub: "the old way, one tap", manualSub: "coins in your hand",
   choose: "Choose how to cast",
-  step1: "Think of something on your mind; write it down if you like", step2: "Choose how to cast and get six lines", step3: "Read: the hexagram, its changing lines and the text",
+  step1: "Think of something on your mind; write it down if you like", step2: "Choose how to cast and get six lines", step3: "Read the result: the judgment and the line texts",
+  youGot: "You cast",
+  gua: (n: string) => n,
+  saying: "The judgment",
+  focus: "The line text to focus on",
+  alsoRead: "also read",
+  becomes: (n: string) => `Turns into ${n}`,
+  think: "Think it over",
+  thinkQ: "Read the text above twice, slowly, with what is on your mind: which line brings something to mind?",
+  thinkNoQ: "Read the text above twice, slowly: which line reminds you of something in your life right now?",
   howTitle: "How to read this",
   how1: "Primary hexagram: what you cast, lines built from the bottom up.",
   how2: "Changing lines: ○ is old yang, × is old yin; each turns into its opposite.",
   how3: "Relating hexagram: what you get once the changing lines have changed. Only when some lines change.",
-  how4: "The text for this cast: chosen from the judgment and line texts by Zhu Xi's rule; the one marked 'leads' comes first.",
+  how4: "The focus: chosen from the judgment and line texts by Zhu Xi's rule.",
   how5: "After reading, think about how it relates to what is on your mind. Open 'Full text' for the whole hexagram.",
   coinsHint: "Hold your question in mind. Six tosses of three coins build the hexagram from the bottom up.",
   tossAll: "Toss all six at once",
@@ -153,7 +175,6 @@ const EN: Strings = {
   manualCast: "Show the hexagram",
   lineN: (p: number) => `Line ${p}${p === 1 ? " (bottom)" : p === 6 ? " (top)" : ""}`,
   heads: (n: number) => `${n} heads`,
-  toRead: "The text for this cast",
   ruleBy: "Zhu Xi's rule: ",
   judgment: "Judgment",
   noChange: "No changing lines",
@@ -172,7 +193,6 @@ const EN: Strings = {
   audit: (m: string) => `Cast with ${m} · secure random numbers · on this device`,
   auditManual: "From your own cast · on this device",
   mCoins: "three coins", mYarrow: "yarrow stalks",
-  role: (r: string) => (ROLE_EN as any)[r] || "",
   noteTitle: (h: string) => `Reading the I Ching: ${h}`,
   cardFoot: "I Ching original text · Legge 1882 · Wengua 问卦",
   reflect: "The Zhouyi is one of the oldest Chinese classics. Casting a hexagram the traditional way is a way into the original text, Chinese culture, and your own thoughts.",
@@ -180,9 +200,6 @@ const EN: Strings = {
 };
 
 const ZH_LINE = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
-const ROLE_ZH_HANS = { principal: "主", supporting: "参看", zhen: "贞 · 本卦", hui: "悔 · 之卦", changing: "变爻", outcome: "之卦", context: "参看" };
-const ROLE_ZH_HANT = { principal: "主", supporting: "參看", zhen: "貞 · 本卦", hui: "悔 · 之卦", changing: "變爻", outcome: "之卦", context: "參看" };
-const ROLE_EN = { principal: "leads", supporting: "also read", zhen: "base (貞)", hui: "outcome (悔)", changing: "changing", outcome: "relating", context: "context" };
 
 const STRINGS: Record<Script, Strings> = { zh_hans: ZH_HANS, zh_hant: ZH_HANT, en: EN };
 
@@ -392,12 +409,23 @@ function renderManual() {
   }
 }
 
+const zhText = (x: Text) => (state.script === "en" ? x.zh_hant : x[zh()]);
+
+/** Line texts first, the leading one before the rest. */
+function focusTexts(r: Reading): SelectedText[] {
+  const lead = (x: SelectedText) => Number(x.role === "principal" || x.role === "zhen");
+  return r.selection.texts.filter((x) => x.kind !== "judgment").sort((a, b) => lead(b) - lead(a));
+}
+
 function renderReading() {
   const r = state.reading!;
   $("result").hidden = false;
+  $("steps").hidden = true;
+  $("result").classList.toggle("latin", state.script === "en");
   const q = r.question;
   $("asked").hidden = !q;
   $("asked").textContent = q ? t("asked") + q : "";
+  $("guaName").textContent = t("gua", hexName(r.primary));
 
   drawHex($("primaryHex"), r.primary.binary, r.values);
   caption($("primaryName"), r.primary);
@@ -410,21 +438,36 @@ function renderReading() {
   }
   $("changing").textContent = r.changing_lines.length ? t("changingLines", r.changing_lines) : t("noChange");
 
-  const ex = r.selection.explanation;
-  $("rule").textContent = t("ruleBy") + (state.script === "en" ? ex.en : ex[zh()]);
+  const judg = $("guaJudgment");
+  clear(judg);
+  judg.appendChild(textBlock(hexagram(r.primary.number).judgment));
 
+  const focus = focusTexts(r);
+  $("focusBlock").hidden = focus.length === 0;
   const texts = $("texts");
   clear(texts);
-  for (const s of r.selection.texts) {
-    const item = el("article", "sel" + (s.role === "principal" ? " principal" : ""));
+  focus.forEach((s, i) => {
+    const item = el("article", "sel" + (i === 0 ? " principal" : ""));
     const head = el("div", "selhead");
     head.appendChild(el("span", "sellabel", selectedLabel(s)));
-    const role = t("role", s.role);
-    if (role) head.appendChild(el("span", "role", role));
+    if (i > 0) head.appendChild(el("span", "role", t("alsoRead")));
     item.appendChild(head);
     item.appendChild(textBlock(s.text));
     texts.appendChild(item);
+  });
+
+  $("relBlock").hidden = !rel;
+  if (rel) {
+    $("relTitle").textContent = t("becomes", hexName(rel));
+    const rj = $("relJudgment");
+    clear(rj);
+    rj.appendChild(textBlock(hexagram(rel.number).judgment));
   }
+
+  $("thinkText").textContent = q ? t("thinkQ") : t("thinkNoQ");
+
+  const ex = r.selection.explanation;
+  $("rule").textContent = t("ruleBy") + (state.script === "en" ? ex.en : ex[zh()]);
 
   fullText($("fullPrimary") as HTMLDetailsElement, hexagram(r.primary.number));
   $("fullRelating").hidden = !rel;
@@ -520,6 +563,7 @@ function manual() {
 function again() {
   $("result").hidden = true;
   $("ask").hidden = false;
+  $("steps").hidden = false;
   state.reading = null;
   ($("question") as HTMLTextAreaElement).value = "";
   renderCoins();
@@ -628,32 +672,32 @@ function card(): string {
     ctx.fillText(t("number", r.primary.number), W / 2, nameY + 50);
   }
 
-  // The selected texts, the leading one first, as many as fit.
+  // Original text only: the judgment, then the focus lines, as many as fit.
   let y = nameY + 140;
-  const order = r.selection.texts.slice().sort((a, b) =>
-    Number(b.role === "principal" || b.role === "zhen") - Number(a.role === "principal" || a.role === "zhen"));
-  for (const sel of order) {
-    if (y > H - 300) break;
+  const items: [string, Text][] = [[`${nm(r.primary)} · ${t("judgment")}`, hexagram(r.primary.number).judgment]];
+  for (const f of focusTexts(r)) items.push([selectedLabel(f), f.text]);
+  for (const [label, text] of items) {
+    const lines = wrap(ctx, zhText(text), W - 260).slice(0, 3);
+    if (y + 60 + lines.length * 64 > H - 140) break;
     ctx.fillStyle = red;
-    ctx.font = `600 32px ${SANS}`;
-    ctx.fillText(selectedLabel(sel), W / 2, y);
-    y += 64;
+    ctx.font = `600 30px ${SANS}`;
+    ctx.fillText(label, W / 2, y);
+    y += 62;
     ctx.fillStyle = ink;
     ctx.font = `44px ${SERIF}`;
-    const body = state.script === "en" ? sel.text.zh_hant : sel.text[zh()];
-    for (const ln of wrap(ctx, body, W - 260).slice(0, 4)) {
+    for (const ln of wrap(ctx, zhText(text), W - 260).slice(0, 3)) {
       ctx.fillText(ln, W / 2, y);
       y += 64;
     }
-    if (state.script === "en" && sel.text.en_legge) {
-      ctx.font = `italic 28px Georgia,serif`;
+    if (state.script === "en" && text.en_legge) {
+      ctx.font = `italic 26px Georgia,serif`;
       ctx.fillStyle = "#5a4a3a";
-      for (const ln of wrap(ctx, sel.text.en_legge, W - 260).slice(0, 3)) {
+      for (const ln of wrap(ctx, text.en_legge, W - 260).slice(0, 3)) {
         ctx.fillText(ln, W / 2, y);
-        y += 40;
+        y += 36;
       }
     }
-    y += 36;
+    y += 34;
   }
 
   ctx.fillStyle = "#9a8a78";
@@ -670,8 +714,9 @@ function noteBody(): string {
   lines.push(name(r.primary) + (r.relating ? ` → ${name(r.relating)}` : ""));
   lines.push(r.changing_lines.length ? t("changingLines", r.changing_lines) : t("noChange"));
   lines.push("");
-  for (const x of r.selection.texts) {
-    lines.push(`【${selectedLabel(x)}】${s === "en" ? x.text.zh_hant : x.text[zh()]}`);
+  lines.push(`【${t("judgment")}】${zhText(hexagram(r.primary.number).judgment)}`);
+  for (const x of focusTexts(r)) {
+    lines.push(`【${selectedLabel(x)}】${zhText(x.text)}`);
     if (s === "en" && x.text.en_legge) lines.push(`${x.text.en_legge} (Legge)`);
   }
   lines.push("");
