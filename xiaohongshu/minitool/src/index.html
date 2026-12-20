@@ -24,6 +24,11 @@
   </header>
 
   <main>
+    <ol id="steps" class="steps">
+      <li data-t="step1">想一件心事，写下来也行</li>
+      <li data-t="step2">选一种起卦方式，得到六爻</li>
+      <li data-t="step3">读卦：看卦象、变爻和原文</li>
+    </ol>
     <section id="ask" class="card">
       <label class="label" for="question" data-t="question">带着一件心事来读（可不填）</label>
       <textarea id="question" rows="2" maxlength="200" data-tp="placeholder"></textarea>
@@ -31,10 +36,11 @@
       <p class="hint" data-t="privacy">问题只留在你的手机上，不上传，不保存。</p>
 
       <p id="startup" class="hint" role="status">正在准备……若长时间没有反应，请退出后重新打开。</p>
+      <p class="label" data-t="choose">选一种起卦方式</p>
       <div class="tabs" role="tablist">
-        <button type="button" role="tab" data-method="coins" class="on" data-t="coins">掷铜钱</button>
-        <button type="button" role="tab" data-method="yarrow" data-t="yarrow">蓍草</button>
-        <button type="button" role="tab" data-method="manual" data-t="manual">自己掷的</button>
+        <button type="button" role="tab" data-method="coins" class="on"><span data-t="coins">掷铜钱</span><small data-t="coinsSub">最常用</small></button>
+        <button type="button" role="tab" data-method="yarrow"><span data-t="yarrow">蓍草</span><small data-t="yarrowSub">古法，一步完成</small></button>
+        <button type="button" role="tab" data-method="manual"><span data-t="manual">自己掷</span><small data-t="manualSub">用手里的铜钱</small></button>
       </div>
 
       <div class="pane" data-pane="coins">
@@ -75,7 +81,18 @@
       </div>
       <p id="changing" class="changing"></p>
 
-      <h2 data-t="toRead">读哪几句</h2>
+      <details id="how" class="how" open>
+        <summary data-t="howTitle">怎么看这一卦</summary>
+        <ul>
+          <li data-t="how1">本卦：起出的卦，六爻从下往上排。</li>
+          <li data-t="how2">变爻：标 ○ 的是老阳，标 × 的是老阴，它们会变成相反的爻。</li>
+          <li data-t="how3">之卦：变爻都变过之后得到的卦，有变爻才有。</li>
+          <li data-t="how4">这次读的经文：按朱熹《易学启蒙》的规则，从卦辞、爻辞里选出这次要读的句子，标「主」的先读。</li>
+          <li data-t="how5">读完原文，想想它和你那件心事有什么关联。点「全文」可以读整卦。</li>
+        </ul>
+      </details>
+
+      <h2 data-t="toRead">这次读的经文</h2>
       <p id="rule" class="rule"></p>
       <div id="texts"></div>
 
