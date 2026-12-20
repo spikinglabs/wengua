@@ -44,6 +44,7 @@ NAV_ZH = {
     "MCP server": "MCP 服务",
     "Reading card (MCP App)": "卦象卡片（MCP App）",
     "CLI": "命令行",
+    "Xiaohongshu": "小红书",
     "Design": "设计",
     "Roadmap": "路线图",
     "Contributing": "参与贡献",

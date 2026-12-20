@@ -28,3 +28,4 @@ flowchart TD
 | Using Claude Code, Codex, Cursor or Copilot | The Agent Skill, or the local MCP server |
 | In a terminal or scripting | The CLI |
 | Building your own app | The core library or the dataset |
+| On Xiaohongshu (小红书) | The [mini tool or the RED Skill](xiaohongshu.md) |

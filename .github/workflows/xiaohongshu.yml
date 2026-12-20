@@ -1,0 +1,31 @@
+name: Xiaohongshu mini tool
+
+on:
+  pull_request:
+    paths: ["xiaohongshu/**", "js/src/**", ".github/workflows/xiaohongshu.yml"]
+  push:
+    branches: [main]
+    paths: ["xiaohongshu/**", "js/src/**", ".github/workflows/xiaohongshu.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  minitool:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: xiaohongshu/minitool
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build and check against the mini tool container rules
+        run: npm run check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wengua-minitool
+          path: xiaohongshu/minitool/dist/wengua-minitool/

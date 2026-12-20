@@ -36,6 +36,7 @@ nav = [
     { "MCP server" = "ecosystem/mcp.md" },
     { "Reading card (MCP App)" = "ecosystem/card.md" },
     { "CLI" = "ecosystem/cli.md" },
+    { "Xiaohongshu" = "ecosystem/xiaohongshu.md" },
   ] },
   { "Design" = "design.md" },
   { "Roadmap" = "roadmap.md" },

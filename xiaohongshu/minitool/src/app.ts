@@ -1,0 +1,693 @@
+/**
+ * Wengua 问卦 as a Xiaohongshu mini tool (小红书小工具).
+ *
+ * Runs fully offline in the mini tool sandbox: the dataset and the core library
+ * are bundled, so no network request is ever made. The cast uses the core's
+ * SecureRng (crypto.getRandomValues). The question never leaves the page.
+ *
+ * Coins: the six lines are cast at once when the person starts, then revealed
+ * one toss at a time. Every line is an independent draw, so revealing them one
+ * by one gives exactly the same odds as tossing on every tap.
+ */
+import { castCoins, castYarrow, parseManual, type CoinLine } from "../../../js/src/casting.js";
+import { hexagram, trigram, type Hexagram, type Text } from "../../../js/src/data.js";
+import { buildReading, type Reading, type HexagramSummary } from "../../../js/src/reading.js";
+import { SecureRng } from "../../../js/src/rng.js";
+import type { SelectedText } from "../../../js/src/selection.js";
+
+type Script = "zh_hans" | "zh_hant" | "en";
+type Method = "coins" | "yarrow" | "manual";
+
+// ---------------------------------------------------------------- strings
+
+interface Strings {
+  [key: string]: string | ((...a: any[]) => string);
+}
+
+const ZH_HANS: Strings = {
+  title: "问卦",
+  subtitle: "掷三枚铜钱，读《周易》原文",
+  question: "带着一件心事来读（可不填）",
+  placeholder: "比如：关于换工作，我应当明白什么？",
+  privacy: "问题只留在你的手机上，不上传，不保存。",
+  coins: "掷铜钱", yarrow: "蓍草", manual: "自己掷的",
+  coinsHint: "心里想着问题，掷六次，每次三枚，从下往上成卦。",
+  tossAll: "一次掷完",
+  toss: (n: number) => `掷铜钱（第 ${n}/6 次）`,
+  tossStart: "掷铜钱",
+  tossed: (n: number, v: number) => `第 ${n} 爻：${valueName(v, "zh_hans")}`,
+  yarrowHint: "大衍之数五十，其用四十有九。程序代你分蓍、挂一、揲四、归奇，十八变成卦。",
+  yarrowCast: "揲蓍起卦",
+  manualHint: "用自己的铜钱掷六次，每次数一数有几个正面（记 3），其余是背面（记 2）。从最下面一爻填起。",
+  manualCast: "排卦",
+  lineN: (p: number) => ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"][p - 1]!,
+  heads: (n: number) => `${n} 个正面`,
+  toRead: "读哪几句",
+  judgment: "卦辞",
+  noChange: "六爻皆不变",
+  changingLines: (ps: number[]) => "变爻：" + ps.map((p) => ZH_LINE[p - 1]).join("、"),
+  number: (n: number) => `第 ${n} 卦`,
+  upperLower: (u: string, l: string) => `上${u}下${l}`,
+  full: (name: string) => `《${name}》全文`,
+  tuan: "彖曰", image: "象曰",
+  asked: "问：",
+  save: "保存卦图", post: "发一篇笔记",
+  again: "再起一卦",
+  againNote: "古人说「初筮告，再三渎」：同一件事，通常只问一次。换一个问题再起卦吧。",
+  noBridge: "在小红书里打开才能保存图片和发笔记。",
+  saved: "已保存到相册", saveFail: "没有保存成功，请再试一次",
+  postFail: "没能打开发笔记页面，请再试一次",
+  audit: (m: string) => `${m}起卦 · 系统安全随机数 · 本机完成`,
+  auditManual: "按你自己掷的结果排卦 · 本机完成",
+  mCoins: "三钱法", mYarrow: "大衍筮法",
+  role: (r: string) => (ROLE_ZH_HANS as any)[r] || "",
+  noteTitle: (h: string) => `今日读《易》：${h}卦`,
+  cardFoot: "《周易》原文 · 取辞据朱熹《易学启蒙》 · 问卦 Wengua",
+  reflect: "《周易》是中国最古老的经典之一，群经之首。这里按古人的方法起卦，是为了读原文、亲近传统文化，也借卦象想一想自己的事。",
+  sources: "经文据通行本《周易》，以《四部丛刊》本王弼《周易注》逐字校对；英文为理雅各（James Legge）1882 年译本。随机数来自系统的安全随机源。",
+};
+
+const ZH_HANT: Strings = {
+  ...ZH_HANS,
+  title: "問卦",
+  subtitle: "擲三枚銅錢，讀《周易》原文",
+  question: "帶着一件心事來讀（可不填）",
+  placeholder: "比如：關於換工作，我應當明白什麼？",
+  privacy: "問題只留在你的手機上，不上傳，不保存。",
+  coins: "擲銅錢", yarrow: "蓍草", manual: "自己擲的",
+  coinsHint: "心裏想着問題，擲六次，每次三枚，從下往上成卦。",
+  tossAll: "一次擲完",
+  toss: (n: number) => `擲銅錢（第 ${n}/6 次）`,
+  tossStart: "擲銅錢",
+  tossed: (n: number, v: number) => `第 ${n} 爻：${valueName(v, "zh_hant")}`,
+  yarrowHint: "大衍之數五十，其用四十有九。程序代你分蓍、掛一、揲四、歸奇，十八變成卦。",
+  manualHint: "用自己的銅錢擲六次，每次數一數有幾個正面（記 3），其餘是背面（記 2）。從最下面一爻填起。",
+  lineN: (p: number) => ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"][p - 1]!,
+  heads: (n: number) => `${n} 個正面`,
+  toRead: "讀哪幾句",
+  judgment: "卦辭",
+  noChange: "六爻皆不變",
+  changingLines: (ps: number[]) => "變爻：" + ps.map((p) => ZH_LINE[p - 1]).join("、"),
+  full: (name: string) => `《${name}》全文`,
+  asked: "問：",
+  save: "保存卦圖", post: "發一篇筆記",
+  again: "再起一卦",
+  againNote: "古人說「初筮告，再三瀆」：同一件事，通常只問一次。換一個問題再起卦吧。",
+  noBridge: "在小紅書裏打開才能保存圖片和發筆記。",
+  saved: "已保存到相冊", saveFail: "沒有保存成功，請再試一次",
+  postFail: "沒能打開發筆記頁面，請再試一次",
+  audit: (m: string) => `${m}起卦 · 系統安全隨機數 · 本機完成`,
+  auditManual: "按你自己擲的結果排卦 · 本機完成",
+  mCoins: "三錢法", mYarrow: "大衍筮法",
+  role: (r: string) => (ROLE_ZH_HANT as any)[r] || "",
+  noteTitle: (h: string) => `今日讀《易》：${h}卦`,
+  cardFoot: "《周易》原文 · 取辭據朱熹《易學啓蒙》 · 問卦 Wengua",
+  reflect: "《周易》是中國最古老的經典之一，群經之首。這裏按古人的方法起卦，是為了讀原文、親近傳統文化，也借卦象想一想自己的事。",
+  sources: "經文據通行本《周易》，以《四部叢刊》本王弼《周易注》逐字校對；英文為理雅各（James Legge）1882 年譯本。隨機數來自系統的安全隨機源。",
+};
+
+const EN: Strings = {
+  title: "Wengua 问卦",
+  subtitle: "Three coins, the original I Ching",
+  question: "Something on your mind (optional)",
+  placeholder: "What should I understand about…",
+  privacy: "Your question stays on your phone. Nothing is sent or stored.",
+  coins: "Coins", yarrow: "Yarrow", manual: "My own cast",
+  coinsHint: "Hold your question in mind. Six tosses of three coins build the hexagram from the bottom up.",
+  tossAll: "Toss all six at once",
+  toss: (n: number) => `Toss the coins (${n} of 6)`,
+  tossStart: "Toss the coins",
+  tossed: (n: number, v: number) => `Line ${n}: ${valueName(v, "en")}`,
+  yarrowHint: "Forty-nine stalks, divided, counted off by fours, eighteen times: the app does the yarrow-stalk method for you.",
+  yarrowCast: "Cast with yarrow",
+  manualHint: "Toss your own three coins six times. Count the heads (3 each); the rest are tails (2 each). Start from the bottom line.",
+  manualCast: "Show the hexagram",
+  lineN: (p: number) => `Line ${p}${p === 1 ? " (bottom)" : p === 6 ? " (top)" : ""}`,
+  heads: (n: number) => `${n} heads`,
+  toRead: "Texts to read",
+  judgment: "Judgment",
+  noChange: "No changing lines",
+  changingLines: (ps: number[]) => "Changing lines: " + ps.join(", "),
+  number: (n: number) => `Hexagram ${n}`,
+  upperLower: (u: string, l: string) => `${u} over ${l}`,
+  full: (name: string) => `Full text of ${name}`,
+  tuan: "Tuan 彖", image: "Image 象",
+  asked: "Question: ",
+  save: "Save image", post: "Post a note",
+  again: "Cast again",
+  againNote: "Tradition says not to ask the same question twice (初筮告，再三瀆). Try a new question.",
+  noBridge: "Open this in Xiaohongshu to save the image or post a note.",
+  saved: "Saved to your photos", saveFail: "Couldn't save. Please try again.",
+  postFail: "Couldn't open the note editor. Please try again.",
+  audit: (m: string) => `Cast with ${m} · secure random numbers · on this device`,
+  auditManual: "From your own cast · on this device",
+  mCoins: "three coins", mYarrow: "yarrow stalks",
+  role: (r: string) => (ROLE_EN as any)[r] || "",
+  noteTitle: (h: string) => `Reading the I Ching: ${h}`,
+  cardFoot: "I Ching original text · Legge 1882 · Wengua 问卦",
+  reflect: "The Zhouyi is one of the oldest Chinese classics. Casting a hexagram the traditional way is a way into the original text, Chinese culture, and your own thoughts.",
+  sources: "The received text of the Zhouyi, checked character by character against the Sibu Congkan edition of Wang Bi's commentary. English: James Legge, 1882. Random numbers come from the system's secure generator.",
+};
+
+const ZH_LINE = ["初爻", "二爻", "三爻", "四爻", "五爻", "上爻"];
+const ROLE_ZH_HANS = { principal: "主", supporting: "参看", zhen: "贞 · 本卦", hui: "悔 · 之卦", changing: "变爻", outcome: "之卦", context: "参看" };
+const ROLE_ZH_HANT = { principal: "主", supporting: "參看", zhen: "貞 · 本卦", hui: "悔 · 之卦", changing: "變爻", outcome: "之卦", context: "參看" };
+const ROLE_EN = { principal: "leads", supporting: "also read", zhen: "base (貞)", hui: "outcome (悔)", changing: "changing", outcome: "relating", context: "context" };
+
+const STRINGS: Record<Script, Strings> = { zh_hans: ZH_HANS, zh_hant: ZH_HANT, en: EN };
+
+function valueName(v: number, s: Script): string {
+  const zh: Record<number, [string, string]> = {
+    6: ["老阴 ⚋ 变", "老陰 ⚋ 變"], 7: ["少阳 ⚊", "少陽 ⚊"], 8: ["少阴 ⚋", "少陰 ⚋"], 9: ["老阳 ⚊ 变", "老陽 ⚊ 變"],
+  };
+  const en: Record<number, string> = { 6: "old yin, changing", 7: "young yang", 8: "young yin", 9: "old yang, changing" };
+  if (s === "en") return en[v]!;
+  return zh[v]![s === "zh_hant" ? 1 : 0];
+}
+
+// ---------------------------------------------------------------- state
+
+const state = {
+  script: "zh_hans" as Script,
+  method: "coins" as Method,
+  pending: null as null | { values: number[]; record: CoinLine[] },
+  shown: 0,
+  reading: null as Reading | null,
+  readings: 0,
+};
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+const t = (key: string, ...a: any[]): string => {
+  const v = STRINGS[state.script][key];
+  return typeof v === "function" ? v(...a) : (v as string);
+};
+const zh = (): "zh_hans" | "zh_hant" => (state.script === "zh_hans" ? "zh_hans" : "zh_hant");
+
+function el(tag: string, cls?: string, text?: string): HTMLElement {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function clear(e: HTMLElement) {
+  while (e.firstChild) e.removeChild(e.firstChild);
+}
+
+// ---------------------------------------------------------------- bridge
+
+interface MiniTool { [k: string]: any }
+function api(name: string): ((o?: any) => Promise<any>) | null {
+  const w = window as any;
+  const m: MiniTool | undefined = w.xhs && w.xhs.miniTool;
+  if (!m || typeof m[name] !== "function") return null;
+  return (o?: any) =>
+    new Promise((resolve, reject) => {
+      try {
+        const r = m[name]({ ...(o || {}), success: resolve, fail: reject });
+        if (r && typeof r.then === "function") r.then(resolve, reject);
+      } catch (e) {
+        reject(e);
+      }
+    });
+}
+
+function vibrate() {
+  const v = api("vibrateShort");
+  if (v) v({ type: "light" }).catch(() => undefined);
+}
+
+function toast(msg: string) {
+  const box = $("toast");
+  box.textContent = msg;
+  box.hidden = false;
+  window.setTimeout(() => (box.hidden = true), 2200);
+}
+
+/** Keep content clear of the status bar and the container's buttons. */
+function safeArea() {
+  const info = api("getWindowInfo");
+  if (!info) return;
+  info()
+    .then((r: any) => {
+      let top = (r && r.safeArea && r.safeArea.top) || r.statusBarHeight || 0;
+      const cap = r && r.menuButtons && r.menuButtons.capsule;
+      if (cap && cap.bottom) top = Math.max(top, cap.bottom);
+      else if (r && r.menuButtons) {
+        for (const k of ["back", "me", "share"]) {
+          const b = r.menuButtons[k];
+          if (b && b.bottom) top = Math.max(top, b.bottom);
+        }
+      }
+      if (top > 0) document.documentElement.style.setProperty("--top", top + 8 + "px");
+    })
+    .catch(() => undefined);
+}
+
+// ---------------------------------------------------------------- drawing
+
+/** Six lines, drawn top to bottom. `values` run bottom to top; missing lines are left empty. */
+function drawHex(box: HTMLElement, bits: string, values?: number[], filled = 6) {
+  clear(box);
+  for (let i = 5; i >= 0; i--) {
+    const row = el("div", "line");
+    if (i >= filled) row.className += " empty";
+    else {
+      const yang = bits[i] === "1";
+      row.className += yang ? " yang" : " yin";
+      row.appendChild(el("span", "bar"));
+      if (!yang) row.appendChild(el("span", "bar"));
+      const v = values ? values[i] : 0;
+      if (v === 6 || v === 9) {
+        row.className += " moving";
+        row.appendChild(el("span", "mk", v === 9 ? "○" : "×"));
+      }
+    }
+    box.appendChild(row);
+  }
+}
+
+const bitsOf = (values: number[]) => values.map((v) => (v === 7 || v === 9 ? "1" : "0")).join("");
+
+function hexName(h: HexagramSummary): string {
+  return state.script === "en" ? `${h.name.zh_hant} ${h.name.en}` : h.name[zh()];
+}
+
+function caption(box: HTMLElement, h: HexagramSummary) {
+  clear(box);
+  const u = trigram(h.trigrams.upper), l = trigram(h.trigrams.lower);
+  box.appendChild(el("span", "num", t("number", h.number)));
+  box.appendChild(el("strong", "name", state.script === "en" ? h.name.zh_hant : h.name[zh()]));
+  const sub = state.script === "en"
+    ? `${h.name.pinyin} · ${h.name.en}`
+    : t("upperLower", u.name[zh()], l.name[zh()]);
+  box.appendChild(el("span", "sub", sub));
+}
+
+function textBlock(text: Text, cls = "zh"): HTMLElement {
+  const wrap = el("div", "tx");
+  wrap.appendChild(el("p", cls, state.script === "en" ? text.zh_hant : text[zh()]));
+  if (state.script === "en" && text.en_legge) {
+    wrap.appendChild(el("p", "en", text.en_legge));
+    wrap.appendChild(el("p", "credit", "James Legge, 1882"));
+  }
+  return wrap;
+}
+
+function selectedLabel(s: SelectedText): string {
+  const h = hexagram(s.hexagram);
+  const name = state.script === "en" ? h.name.zh_hant : h.name[zh()];
+  if (s.kind === "judgment") return `${name} · ${t("judgment")}`;
+  return `${name} · ${s.label ? (state.script === "en" ? s.label.zh_hant : s.label[zh()]) : ""}`;
+}
+
+function fullText(box: HTMLDetailsElement, h: Hexagram) {
+  (box.querySelector("summary") as HTMLElement).textContent = t("full", state.script === "en" ? h.name.zh_hant : h.name[zh()]);
+  const body = box.querySelector("div") as HTMLElement;
+  clear(body);
+  const add = (label: string, text: Text) => {
+    body.appendChild(el("h3", "", label));
+    body.appendChild(textBlock(text));
+  };
+  add(t("judgment"), h.judgment);
+  add(t("tuan"), h.tuan);
+  add(t("image"), h.image);
+  for (const ln of h.lines) add(state.script === "en" ? ln.label.zh_hant : ln.label[zh()], ln.text);
+  if (h.use_line) add(state.script === "en" ? h.use_line.label.zh_hant : h.use_line.label[zh()], h.use_line.text);
+}
+
+// ---------------------------------------------------------------- render
+
+function renderStatic() {
+  document.documentElement.lang = state.script === "zh_hans" ? "zh-Hans" : state.script === "zh_hant" ? "zh-Hant" : "en";
+  document.querySelectorAll<HTMLElement>("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t!)));
+  ($("question") as HTMLTextAreaElement).placeholder = t("placeholder");
+  document.querySelectorAll<HTMLElement>("[data-script]").forEach((b) => b.classList.toggle("on", b.dataset.script === state.script));
+  renderManual();
+  renderCoins();
+  if (state.reading) renderReading();
+}
+
+function renderCoins() {
+  const n = state.pending ? state.shown : 0;
+  $("toss").textContent = n === 0 ? t("tossStart") : t("toss", n + 1);
+  $("tossAll").hidden = false;
+  const values = state.pending ? state.pending.values : [];
+  drawHex($("building"), bitsOf(values.concat([8, 8, 8, 8, 8, 8]).slice(0, 6)), values, n);
+  $("tossInfo").textContent = n > 0 && state.pending ? t("tossed", n, state.pending.values[n - 1]) : "";
+}
+
+function renderManual() {
+  const box = $("manualRows");
+  const keep: string[] = [];
+  box.querySelectorAll("select").forEach((s) => keep.push((s as HTMLSelectElement).value));
+  clear(box);
+  // Top row first, so the form looks like the hexagram.
+  for (let p = 6; p >= 1; p--) {
+    const row = el("label", "mrow");
+    row.appendChild(el("span", "mlabel", t("lineN", p)));
+    const sel = document.createElement("select");
+    sel.dataset.pos = String(p);
+    for (const heads of [3, 2, 1, 0]) {
+      const v = heads * 3 + (3 - heads) * 2;
+      const o = document.createElement("option");
+      o.value = String(v);
+      o.textContent = `${t("heads", heads)} · ${valueName(v, state.script)}`;
+      sel.appendChild(o);
+    }
+    sel.value = keep[6 - p] || "8";
+    row.appendChild(sel);
+    box.appendChild(row);
+  }
+}
+
+function renderReading() {
+  const r = state.reading!;
+  $("result").hidden = false;
+  const q = r.question;
+  $("asked").hidden = !q;
+  $("asked").textContent = q ? t("asked") + q : "";
+
+  drawHex($("primaryHex"), r.primary.binary, r.values);
+  caption($("primaryName"), r.primary);
+  const rel = r.relating;
+  $("relatingFig").hidden = !rel;
+  $("arrow").hidden = !rel;
+  if (rel) {
+    drawHex($("relatingHex"), rel.binary);
+    caption($("relatingName"), rel);
+  }
+  $("changing").textContent = r.changing_lines.length ? t("changingLines", r.changing_lines) : t("noChange");
+
+  const ex = r.selection.explanation;
+  $("rule").textContent = state.script === "en" ? ex.en : ex[zh()];
+
+  const texts = $("texts");
+  clear(texts);
+  for (const s of r.selection.texts) {
+    const item = el("article", "sel" + (s.role === "principal" ? " principal" : ""));
+    const head = el("div", "selhead");
+    head.appendChild(el("span", "sellabel", selectedLabel(s)));
+    const role = t("role", s.role);
+    if (role) head.appendChild(el("span", "role", role));
+    item.appendChild(head);
+    item.appendChild(textBlock(s.text));
+    texts.appendChild(item);
+  }
+
+  fullText($("fullPrimary") as HTMLDetailsElement, hexagram(r.primary.number));
+  $("fullRelating").hidden = !rel;
+  if (rel) fullText($("fullRelating") as HTMLDetailsElement, hexagram(rel.number));
+
+  const hasBridge = !!api("saveImageToPhotosAlbum") || !!api("postNote");
+  $("saveImg").hidden = !api("saveImageToPhotosAlbum");
+  $("postNote").hidden = !api("postNote");
+  $("bridgeNote").hidden = hasBridge;
+  $("bridgeNote").textContent = t("noBridge");
+
+  $("audit").textContent = r.method === "manual" ? t("auditManual")
+    : t("audit", r.method === "yarrow" ? t("mYarrow") : t("mCoins"));
+}
+
+// ---------------------------------------------------------------- casting
+
+function question(): string | null {
+  const q = ($("question") as HTMLTextAreaElement).value.trim();
+  return q || null;
+}
+
+function finish(values: number[], method: Reading["method"], record: any[], rng: "secure" | "none") {
+  state.reading = buildReading(values, {
+    method, record, rng, question: question(),
+    locale: state.script === "en" ? "en" : state.script === "zh_hant" ? "zh-Hant" : "zh-Hans",
+  });
+  state.readings++;
+  state.pending = null;
+  state.shown = 0;
+  $("ask").hidden = true;
+  $("againNote").hidden = true;
+  renderReading();
+  window.scrollTo(0, 0);
+}
+
+function startCoins() {
+  const { values, record } = castCoins(new SecureRng());
+  state.pending = { values, record: record as CoinLine[] };
+  state.shown = 0;
+}
+
+function showCoins(line: CoinLine) {
+  const coins = document.querySelectorAll<HTMLElement>(".coin");
+  coins.forEach((c, i) => {
+    c.classList.remove("heads", "tails", "flip");
+    void c.offsetWidth; // restart the animation
+    c.classList.add("flip", line.coins[i] === 3 ? "heads" : "tails");
+  });
+}
+
+function toss() {
+  if (!state.pending) startCoins();
+  const p = state.pending!;
+  showCoins(p.record[state.shown]!);
+  state.shown++;
+  vibrate();
+  renderCoins();
+  if (state.shown === 6) {
+    const values = p.values.slice(), record = p.record.slice();
+    $("toss").setAttribute("disabled", "");
+    window.setTimeout(() => {
+      $("toss").removeAttribute("disabled");
+      finish(values, "coins", record, "secure");
+    }, 700);
+  }
+}
+
+function tossAll() {
+  if (!state.pending) startCoins();
+  const p = state.pending!;
+  showCoins(p.record[5]!);
+  vibrate();
+  finish(p.values.slice(), "coins", p.record.slice(), "secure");
+}
+
+function yarrow() {
+  const { values, record } = castYarrow(new SecureRng());
+  vibrate();
+  finish(values, "yarrow", record, "secure");
+}
+
+function manual() {
+  const lines: number[] = [];
+  for (let p = 1; p <= 6; p++) {
+    const s = document.querySelector<HTMLSelectElement>(`select[data-pos="${p}"]`)!;
+    lines.push(Number(s.value));
+  }
+  const { values, record } = parseManual(lines);
+  finish(values, "manual", record, "none");
+}
+
+function again() {
+  $("result").hidden = true;
+  $("ask").hidden = false;
+  state.reading = null;
+  ($("question") as HTMLTextAreaElement).value = "";
+  renderCoins();
+  if (state.readings >= 1) {
+    $("againNote").hidden = false;
+    $("againNote").textContent = t("againNote");
+  }
+  window.scrollTo(0, 0);
+}
+
+function setMethod(m: Method) {
+  state.method = m;
+  document.querySelectorAll<HTMLElement>("[data-method]").forEach((b) => b.classList.toggle("on", b.dataset.method === m));
+  document.querySelectorAll<HTMLElement>("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== m));
+}
+
+// ---------------------------------------------------------------- image and note
+
+const SERIF = '"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","Noto Serif SC",serif';
+const SANS = '-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
+  const out: string[] = [];
+  const latin = state.script === "en";
+  const tokens = latin ? text.split(/(\s+)/) : Array.from(text);
+  let line = "";
+  for (const tok of tokens) {
+    const next = line + tok;
+    if (ctx.measureText(next).width > width && line) {
+      out.push(line.trim());
+      line = tok.trim() ? tok : "";
+    } else line = next;
+  }
+  if (line.trim()) out.push(line.trim());
+  return out;
+}
+
+function card(): string {
+  const r = state.reading!;
+  const c = $("canvas") as HTMLCanvasElement;
+  const ctx = c.getContext("2d")!;
+  const W = c.width, H = c.height;
+  const ink = "#2b2118", red = "#b8432f", paper = "#f7f0e3";
+  ctx.fillStyle = paper;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = red;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(48, 48, W - 96, H - 96);
+
+  ctx.fillStyle = red;
+  ctx.font = `600 40px ${SANS}`;
+  ctx.textAlign = "center";
+  ctx.fillText(state.script === "en" ? "Wengua 问卦" : t("title"), W / 2, 140);
+
+  // Hexagrams.
+  const drawBig = (x: number, y: number, w: number, bits: string, values?: number[]) => {
+    const h = 34, gap = 30;
+    for (let i = 5; i >= 0; i--) {
+      const yy = y + (5 - i) * (h + gap);
+      ctx.fillStyle = ink;
+      if (bits[i] === "1") ctx.fillRect(x, yy, w, h);
+      else {
+        ctx.fillRect(x, yy, w * 0.42, h);
+        ctx.fillRect(x + w * 0.58, yy, w * 0.42, h);
+      }
+      const v = values ? values[i] : 0;
+      if (v === 6 || v === 9) {
+        ctx.fillStyle = red;
+        ctx.font = `600 40px ${SANS}`;
+        ctx.textAlign = "left";
+        ctx.fillText(v === 9 ? "○" : "×", x + w + 18, yy + h - 2);
+      }
+    }
+  };
+  const rel = r.relating;
+  const top = 200;
+  if (rel) {
+    drawBig(170, top, 260, r.primary.binary, r.values);
+    ctx.fillStyle = red;
+    ctx.font = `48px ${SANS}`;
+    ctx.textAlign = "center";
+    ctx.fillText("→", W / 2, top + 190);
+    drawBig(W - 170 - 260, top, 260, rel.binary);
+  } else {
+    drawBig(W / 2 - 170, top, 340, r.primary.binary, r.values);
+  }
+
+  // Names.
+  ctx.textAlign = "center";
+  ctx.fillStyle = ink;
+  const nameY = top + 6 * 64 + 90;
+  const nm = (h: HexagramSummary) => (state.script === "en" ? h.name.zh_hant : h.name[zh()]);
+  if (rel) {
+    ctx.font = `600 64px ${SERIF}`;
+    ctx.fillText(nm(r.primary), 300, nameY);
+    ctx.fillText(nm(rel), W - 300, nameY);
+    ctx.font = `30px ${SANS}`;
+    ctx.fillStyle = "#7a6a58";
+    ctx.fillText(t("number", r.primary.number), 300, nameY + 50);
+    ctx.fillText(t("number", rel.number), W - 300, nameY + 50);
+  } else {
+    ctx.font = `600 80px ${SERIF}`;
+    ctx.fillText(nm(r.primary), W / 2, nameY);
+    ctx.font = `30px ${SANS}`;
+    ctx.fillStyle = "#7a6a58";
+    ctx.fillText(t("number", r.primary.number), W / 2, nameY + 50);
+  }
+
+  // The selected texts, the leading one first, as many as fit.
+  let y = nameY + 140;
+  const order = r.selection.texts.slice().sort((a, b) =>
+    Number(b.role === "principal" || b.role === "zhen") - Number(a.role === "principal" || a.role === "zhen"));
+  for (const sel of order) {
+    if (y > H - 300) break;
+    ctx.fillStyle = red;
+    ctx.font = `600 32px ${SANS}`;
+    ctx.fillText(selectedLabel(sel), W / 2, y);
+    y += 64;
+    ctx.fillStyle = ink;
+    ctx.font = `44px ${SERIF}`;
+    const body = state.script === "en" ? sel.text.zh_hant : sel.text[zh()];
+    for (const ln of wrap(ctx, body, W - 260).slice(0, 4)) {
+      ctx.fillText(ln, W / 2, y);
+      y += 64;
+    }
+    if (state.script === "en" && sel.text.en_legge) {
+      ctx.font = `italic 28px Georgia,serif`;
+      ctx.fillStyle = "#5a4a3a";
+      for (const ln of wrap(ctx, sel.text.en_legge, W - 260).slice(0, 3)) {
+        ctx.fillText(ln, W / 2, y);
+        y += 40;
+      }
+    }
+    y += 36;
+  }
+
+  ctx.fillStyle = "#9a8a78";
+  ctx.font = `26px ${SANS}`;
+  ctx.fillText(t("cardFoot"), W / 2, H - 90);
+  return c.toDataURL("image/png");
+}
+
+function noteBody(): string {
+  const r = state.reading!;
+  const s = state.script;
+  const lines: string[] = [];
+  const name = (h: HexagramSummary) => `${t("number", h.number)} ${s === "en" ? `${h.name.zh_hant} ${h.name.en}` : h.name[zh()]}`;
+  lines.push(name(r.primary) + (r.relating ? ` → ${name(r.relating)}` : ""));
+  lines.push(r.changing_lines.length ? t("changingLines", r.changing_lines) : t("noChange"));
+  lines.push("");
+  for (const x of r.selection.texts) {
+    lines.push(`【${selectedLabel(x)}】${s === "en" ? x.text.zh_hant : x.text[zh()]}`);
+    if (s === "en" && x.text.en_legge) lines.push(`${x.text.en_legge} (Legge)`);
+  }
+  lines.push("");
+  lines.push(s === "en" ? "#IChing #周易 #易经 #中国传统文化" : "#周易 #易经 #传统文化 #国学经典");
+  return lines.join("\n").slice(0, 1000);
+}
+
+function saveImage() {
+  const save = api("saveImageToPhotosAlbum");
+  if (!save) return toast(t("noBridge"));
+  save({ filePath: card() }).then(() => toast(t("saved")), () => toast(t("saveFail")));
+}
+
+function postNote() {
+  const post = api("postNote");
+  if (!post) return toast(t("noBridge"));
+  const r = state.reading!;
+  const title = t("noteTitle", hexName(r.primary)).slice(0, 20);
+  post({
+    title,
+    content: noteBody(),
+    pageType: "photo_publish",
+    mediaInfo: { image_resources: [{ url: card() }] },
+  }).catch(() => toast(t("postFail")));
+}
+
+// ---------------------------------------------------------------- start
+
+function init() {
+  drawHex($("mark"), "001000"); // 謙, the Wengua icon
+  document.querySelectorAll<HTMLElement>("[data-script]").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.script = b.dataset.script as Script;
+      renderStatic();
+    }));
+  document.querySelectorAll<HTMLElement>("[data-method]").forEach((b) =>
+    b.addEventListener("click", () => setMethod(b.dataset.method as Method)));
+  $("toss").addEventListener("click", toss);
+  $("tossAll").addEventListener("click", tossAll);
+  $("yarrowCast").addEventListener("click", yarrow);
+  $("manualCast").addEventListener("click", manual);
+  $("again").addEventListener("click", again);
+  $("saveImg").addEventListener("click", saveImage);
+  $("postNote").addEventListener("click", postNote);
+  safeArea();
+  renderStatic();
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
