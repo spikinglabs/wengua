@@ -27,6 +27,10 @@ A mini tool is a small web app that runs inside a note. The container allows no 
 - the result shows the primary and relating hexagrams, the changing lines, the texts Zhu Xi's rule selects and why, and the full text of each hexagram, in simplified or traditional Chinese, or with Legge's English;
 - **保存卦图** saves a card image to the photo album and **发一篇笔记** opens the note editor with that image and the texts. The question is never put on the card or in the note.
 
+[Try the mini tool in your browser](https://wengua.allo.land/xiaohongshu/minitool/){ .md-button } [Download wengua-minitool.zip](https://wengua.allo.land/wengua-minitool.zip){ .md-button }
+
+The browser copy runs the same files as the zip; outside Xiaohongshu the save-image and post-note buttons are hidden.
+
 The cast uses `crypto.getRandomValues`, like every other Wengua surface. The question stays on the phone.
 
 Build and check it:

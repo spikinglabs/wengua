@@ -27,6 +27,11 @@ jobs:
       - run: python scripts/llms_txt.py
       - name: Skill download (wengua.allo.land/wengua-skill.zip)
         run: python scripts/package_skill.py site/wengua-skill.zip
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Xiaohongshu mini tool, web copy for testing (/xiaohongshu/minitool/)
+        run: python scripts/add_minitool.py site
       - uses: actions/upload-artifact@v4
         if: github.event_name != 'pull_request'
         with:
@@ -121,6 +126,10 @@ jobs:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: requirements-docs.txt
+      - uses: actions/setup-node@v5
+        if: steps.creds.outputs.ok
+        with:
+          node-version: "22"
       - name: Build and mark as preview
         if: steps.creds.outputs.ok
         run: |
@@ -128,6 +137,7 @@ jobs:
           python scripts/build_site.py
           python scripts/llms_txt.py
           python scripts/package_skill.py site/wengua-skill.zip
+          python scripts/add_minitool.py site
           python scripts/mark_preview.py "${{ github.event.pull_request.number }}"
       - name: Deploy to Cloudflare Pages
         id: deploy

@@ -26,7 +26,7 @@ interface Strings {
 
 const ZH_HANS: Strings = {
   title: "问卦",
-  subtitle: "掷三枚铜钱，读《周易》原文",
+  subtitle: "三枚铜钱问一卦",
   question: "带着一件心事来读（可不填）",
   placeholder: "比如：关于换工作，我应当明白什么？",
   privacy: "问题只留在你的手机上，不上传，不保存。",
@@ -70,7 +70,7 @@ const ZH_HANS: Strings = {
 const ZH_HANT: Strings = {
   ...ZH_HANS,
   title: "問卦",
-  subtitle: "擲三枚銅錢，讀《周易》原文",
+  subtitle: "三枚銅錢問一卦",
   question: "帶着一件心事來讀（可不填）",
   placeholder: "比如：關於換工作，我應當明白什麼？",
   privacy: "問題只留在你的手機上，不上傳，不保存。",
@@ -108,7 +108,7 @@ const ZH_HANT: Strings = {
 
 const EN: Strings = {
   title: "Wengua 问卦",
-  subtitle: "Three coins, the original I Ching",
+  subtitle: "Three coins, one hexagram",
   question: "Something on your mind (optional)",
   placeholder: "What should I understand about…",
   privacy: "Your question stays on your phone. Nothing is sent or stored.",
