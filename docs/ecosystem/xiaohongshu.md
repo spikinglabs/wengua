@@ -4,7 +4,7 @@ description: "Wengua on Xiaohongshu (小红书): a RED Skill for AI assistants a
 
 # Xiaohongshu (小红书)
 
-Xiaohongshu lets creators attach two kinds of AI work to a note, both published through the creator platform's Builder Hub. Wengua ships both. They live in [`xiaohongshu/`](https://github.com/spikinglabs/wengua/tree/main/xiaohongshu).
+Xiaohongshu lets creators attach two kinds of AI work to a note, both published through the creator platform's Builder Hub. Wengua ships both. On Xiaohongshu, Wengua is presented as Chinese traditional culture and reading the classic: cast a hexagram the traditional way and read its original text. They live in [`xiaohongshu/`](https://github.com/spikinglabs/wengua/tree/main/xiaohongshu).
 
 ## RED Skill
 

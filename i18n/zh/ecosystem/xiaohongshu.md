@@ -1,10 +1,10 @@
 ---
-description: "问卦在小红书：给 AI 助手用的 RED Skill，以及在笔记里离线起卦、读原文的小工具。"
+description: "问卦在小红书：读《易经》原文、了解传统文化的 RED Skill 和小工具。"
 ---
 
 # 小红书
 
-小红书允许创作者在笔记下挂两种 AI 作品，都在创作服务平台的 Builder Hub 发布。问卦两种都有，放在 [`xiaohongshu/`](https://github.com/spikinglabs/wengua/tree/main/xiaohongshu)。
+小红书允许创作者在笔记下挂两种 AI 作品，都在创作服务平台的 Builder Hub 发布。在小红书上，问卦的定位是中国传统文化和《易经》经典阅读：按古法起一卦，读这一卦的原文。两种作品都有，放在 [`xiaohongshu/`](https://github.com/spikinglabs/wengua/tree/main/xiaohongshu)。
 
 ## RED Skill
 

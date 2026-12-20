@@ -27,7 +27,7 @@ interface Strings {
 const ZH_HANS: Strings = {
   title: "问卦",
   subtitle: "掷三枚铜钱，读《周易》原文",
-  question: "你想问什么？（可不填）",
+  question: "带着一件心事来读（可不填）",
   placeholder: "比如：关于换工作，我应当明白什么？",
   privacy: "问题只留在你的手机上，不上传，不保存。",
   coins: "掷铜钱", yarrow: "蓍草", manual: "自己掷的",
@@ -61,9 +61,9 @@ const ZH_HANS: Strings = {
   auditManual: "按你自己掷的结果排卦 · 本机完成",
   mCoins: "三钱法", mYarrow: "大衍筮法",
   role: (r: string) => (ROLE_ZH_HANS as any)[r] || "",
-  noteTitle: (h: string) => `今天起了一卦：${h}`,
-  cardFoot: "《周易》原文 · 朱熹考变占取辞 · 问卦 Wengua",
-  reflect: "卦是用来照见自己的，不是预言。遇到健康、法律、钱财上的大事，请找专业的人。",
+  noteTitle: (h: string) => `今日读《易》：${h}卦`,
+  cardFoot: "《周易》原文 · 取辞据朱熹《易学启蒙》 · 问卦 Wengua",
+  reflect: "《周易》是中国最古老的经典之一，群经之首。这里按古人的方法起卦，是为了读原文、亲近传统文化，也借卦象想一想自己的事。",
   sources: "经文据通行本《周易》，以《四部丛刊》本王弼《周易注》逐字校对；英文为理雅各（James Legge）1882 年译本。随机数来自系统的安全随机源。",
 };
 
@@ -71,7 +71,7 @@ const ZH_HANT: Strings = {
   ...ZH_HANS,
   title: "問卦",
   subtitle: "擲三枚銅錢，讀《周易》原文",
-  question: "你想問什麼？（可不填）",
+  question: "帶着一件心事來讀（可不填）",
   placeholder: "比如：關於換工作，我應當明白什麼？",
   privacy: "問題只留在你的手機上，不上傳，不保存。",
   coins: "擲銅錢", yarrow: "蓍草", manual: "自己擲的",
@@ -100,16 +100,16 @@ const ZH_HANT: Strings = {
   auditManual: "按你自己擲的結果排卦 · 本機完成",
   mCoins: "三錢法", mYarrow: "大衍筮法",
   role: (r: string) => (ROLE_ZH_HANT as any)[r] || "",
-  noteTitle: (h: string) => `今天起了一卦：${h}`,
-  cardFoot: "《周易》原文 · 朱熹考變占取辭 · 問卦 Wengua",
-  reflect: "卦是用來照見自己的，不是預言。遇到健康、法律、錢財上的大事，請找專業的人。",
+  noteTitle: (h: string) => `今日讀《易》：${h}卦`,
+  cardFoot: "《周易》原文 · 取辭據朱熹《易學啓蒙》 · 問卦 Wengua",
+  reflect: "《周易》是中國最古老的經典之一，群經之首。這裏按古人的方法起卦，是為了讀原文、親近傳統文化，也借卦象想一想自己的事。",
   sources: "經文據通行本《周易》，以《四部叢刊》本王弼《周易注》逐字校對；英文為理雅各（James Legge）1882 年譯本。隨機數來自系統的安全隨機源。",
 };
 
 const EN: Strings = {
   title: "Wengua 问卦",
   subtitle: "Three coins, the original I Ching",
-  question: "Your question (optional)",
+  question: "Something on your mind (optional)",
   placeholder: "What should I understand about…",
   privacy: "Your question stays on your phone. Nothing is sent or stored.",
   coins: "Coins", yarrow: "Yarrow", manual: "My own cast",
@@ -143,9 +143,9 @@ const EN: Strings = {
   auditManual: "From your own cast · on this device",
   mCoins: "three coins", mYarrow: "yarrow stalks",
   role: (r: string) => (ROLE_EN as any)[r] || "",
-  noteTitle: (h: string) => `Today's hexagram: ${h}`,
+  noteTitle: (h: string) => `Reading the I Ching: ${h}`,
   cardFoot: "I Ching original text · Legge 1882 · Wengua 问卦",
-  reflect: "A hexagram is a mirror for reflection, not a prediction. For health, legal or money decisions, talk to a professional.",
+  reflect: "The Zhouyi is one of the oldest Chinese classics. Casting a hexagram the traditional way is a way into the original text, Chinese culture, and your own thoughts.",
   sources: "The received text of the Zhouyi, checked character by character against the Sibu Congkan edition of Wang Bi's commentary. English: James Legge, 1882. Random numbers come from the system's secure generator.",
 };
 
@@ -644,7 +644,7 @@ function noteBody(): string {
     if (s === "en" && x.text.en_legge) lines.push(`${x.text.en_legge} (Legge)`);
   }
   lines.push("");
-  lines.push(s === "en" ? "#IChing #周易 #易经" : "#周易 #易经 #问卦");
+  lines.push(s === "en" ? "#IChing #周易 #易经 #中国传统文化" : "#周易 #易经 #传统文化 #国学经典");
   return lines.join("\n").slice(0, 1000);
 }
 
