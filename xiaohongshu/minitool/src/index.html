@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>问卦 · 周易起卦</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <span id="mark" class="mark" aria-hidden="true"></span>
+      <div>
+        <h1 data-t="title">问卦</h1>
+        <p class="sub" data-t="subtitle">掷三枚铜钱，读《周易》原文</p>
+      </div>
+    </div>
+    <div class="script" role="group" aria-label="文字">
+      <button type="button" data-script="zh_hans" class="on">简</button>
+      <button type="button" data-script="zh_hant">繁</button>
+      <button type="button" data-script="en">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="ask" class="card">
+      <label class="label" for="question" data-t="question">你想问什么？（可不填）</label>
+      <textarea id="question" rows="2" maxlength="200" data-tp="placeholder"></textarea>
+      <p id="againNote" class="note" hidden></p>
+      <p class="hint" data-t="privacy">问题只留在你的手机上，不上传，不保存。</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-method="coins" class="on" data-t="coins">掷铜钱</button>
+        <button type="button" role="tab" data-method="yarrow" data-t="yarrow">蓍草</button>
+        <button type="button" role="tab" data-method="manual" data-t="manual">自己掷的</button>
+      </div>
+
+      <div class="pane" data-pane="coins">
+        <p class="hint" data-t="coinsHint">心里想着问题，掷六次，每次三枚，从下往上成卦。</p>
+        <div class="coins" aria-live="polite">
+          <span class="coin"><i></i></span><span class="coin"><i></i></span><span class="coin"><i></i></span>
+        </div>
+        <p id="tossInfo" class="toss-info"></p>
+        <div id="building" class="hexagram building" aria-hidden="true"></div>
+        <button type="button" id="toss" class="primary"></button>
+        <button type="button" id="tossAll" class="link" data-t="tossAll">一次掷完</button>
+      </div>
+
+      <div class="pane" data-pane="yarrow" hidden>
+        <p class="hint" data-t="yarrowHint">大衍之数五十，其用四十有九。程序代你分蓍、挂一、揲四、归奇，十八变成卦。</p>
+        <button type="button" id="yarrowCast" class="primary" data-t="yarrowCast">揲蓍起卦</button>
+      </div>
+
+      <div class="pane" data-pane="manual" hidden>
+        <p class="hint" data-t="manualHint">用自己的铜钱掷六次，每次数一数有几个正面（记 3），其余是背面（记 2）。从最下面一爻填起。</p>
+        <div id="manualRows" class="manual"></div>
+        <button type="button" id="manualCast" class="primary" data-t="manualCast">排卦</button>
+      </div>
+    </section>
+
+    <section id="result" class="card" hidden>
+      <p id="asked" class="asked" hidden></p>
+      <div class="pair">
+        <figure class="hex">
+          <div id="primaryHex" class="hexagram"></div>
+          <figcaption id="primaryName"></figcaption>
+        </figure>
+        <div id="arrow" class="arrow" aria-hidden="true">→</div>
+        <figure id="relatingFig" class="hex">
+          <div id="relatingHex" class="hexagram"></div>
+          <figcaption id="relatingName"></figcaption>
+        </figure>
+      </div>
+      <p id="changing" class="changing"></p>
+
+      <h2 data-t="toRead">读哪几句</h2>
+      <p id="rule" class="rule"></p>
+      <div id="texts"></div>
+
+      <details id="fullPrimary" class="full"><summary></summary><div></div></details>
+      <details id="fullRelating" class="full"><summary></summary><div></div></details>
+
+      <div class="actions">
+        <button type="button" id="saveImg" class="primary" data-t="save">保存卦图</button>
+        <button type="button" id="postNote" class="secondary" data-t="post">发一篇笔记</button>
+      </div>
+      <p id="bridgeNote" class="hint center" hidden></p>
+      <button type="button" id="again" class="link" data-t="again">再起一卦</button>
+      <p id="audit" class="audit"></p>
+    </section>
+
+    <footer class="foot">
+      <p data-t="reflect">卦是用来照见自己的，不是预言。遇到健康、法律、钱财上的大事，请找专业的人。</p>
+      <p data-t="sources">经文据通行本《周易》，以《四部丛刊》本王弼《周易注》逐字校对；英文为理雅各（James Legge）1882 年译本。随机数来自系统的安全随机源。</p>
+      <p class="small">Wengua 问卦 · MIT · CC BY-SA 4.0</p>
+    </footer>
+  </main>
+  <div id="toast" class="toast" hidden></div>
+  <canvas id="canvas" width="1080" height="1440" hidden></canvas>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

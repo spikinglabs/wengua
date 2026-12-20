@@ -28,3 +28,4 @@ flowchart TD
 | 使用 Claude Code、Codex、Cursor 或 Copilot | Agent Skill，或本地 MCP 服务 |
 | 在终端里或写脚本 | 命令行 |
 | 开发自己的应用 | 核心库或数据集 |
+| 在小红书上 | [小工具或 RED Skill](xiaohongshu.md) |

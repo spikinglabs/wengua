@@ -29,7 +29,9 @@ export class SeededRng implements Rng {
   private state: number;
   constructor(seed: number) {
     if (!Number.isInteger(seed)) throw new TypeError("seed must be an integer");
-    this.seed = Number(BigInt(seed) & 0xffffffffn);
+    // ToUint32 (seed mod 2**32), exact for every safe integer. No BigInt, so
+    // the code also runs on older WebViews (the Xiaohongshu mini tool).
+    this.seed = seed >>> 0;
     this.state = this.seed;
   }
   nextU32(): number {

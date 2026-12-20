@@ -1,0 +1,14 @@
+{
+  "name": "wengua-minitool",
+  "private": true,
+  "description": "Wengua 问卦 as a Xiaohongshu mini tool (小红书小工具): offline, pure HTML/CSS/JS.",
+  "license": "MIT AND CC-BY-SA-4.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs && node check.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
