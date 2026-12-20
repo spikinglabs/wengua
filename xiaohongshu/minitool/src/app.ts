@@ -14,14 +14,9 @@ import { hexagram, trigram, type Hexagram, type Text } from "../../../js/src/dat
 import { buildReading, type Reading, type HexagramSummary } from "../../../js/src/reading.js";
 import { SecureRng } from "../../../js/src/rng.js";
 import type { SelectedText } from "../../../js/src/selection.js";
-import PLAIN from "./plain.json";
 
 type Script = "zh_hans" | "zh_hant" | "en";
 type Method = "coins" | "yarrow" | "manual";
-
-/** Wengua's own plain-language notes, [简体, 繁體]; see plain/make_plain.py. */
-interface Plain { n: number; key: [string, string]; plain: [string, string]; en: [string, string]; lines: [string, string][] }
-const plainOf = (n: number): Plain => (PLAIN as Plain[])[n - 1]!;
 
 // ---------------------------------------------------------------- strings
 
@@ -38,24 +33,22 @@ const ZH_HANS: Strings = {
   coins: "掷铜钱", yarrow: "蓍草", manual: "自己掷",
   coinsSub: "最常用", yarrowSub: "古法，一步完成", manualSub: "用手里的铜钱",
   choose: "选一种起卦方式",
-  step1: "想一件心事，写下来也行", step2: "选一种起卦方式，得到六爻", step3: "看结果：先看白话，再读原文",
+  step1: "想一件心事，写下来也行", step2: "选一种起卦方式，得到六爻", step3: "看结果：读这一卦的卦辞和爻辞",
   youGot: "你起到的是",
   gua: (n: string) => `「${n}」卦`,
-  saying: "这一卦在说",
-  focus: "这次的重点",
+  saying: "卦辞",
+  focus: "这次重点读的爻辞",
   alsoRead: "也可以看",
-  orig: "原文",
-  origOf: (l: string, x: string) => (l ? `原文（${l}）：${x}` : `原文：${x}`),
-  becomes: (n: string, k: string) => `变成「${n}」卦：${k}`,
+  becomes: (n: string) => `变成「${n}」卦`,
   think: "想一想",
-  thinkQ: (k: string) => `「${k}」：放在你那件心事上，它指的是什么？你现在能做的一小步是什么？`,
-  thinkNoQ: (k: string) => `「${k}」：最近哪件事和这句话最像？你现在能做的一小步是什么？`,
+  thinkQ: "把上面的原文放在你那件心事上，慢慢读两遍：哪一句让你想到了什么？",
+  thinkNoQ: "把上面的原文慢慢读两遍：哪一句让你想到了最近的什么事？",
   howTitle: "怎么看这一卦",
   how1: "本卦：起出的卦，六爻从下往上排。",
   how2: "变爻：标 ○ 的是老阳，标 × 的是老阴，它们会变成相反的爻。",
   how3: "之卦：变爻都变过之后得到的卦，有变爻才有。",
   how4: "重点：按朱熹《易学启蒙》的规则，从卦辞、爻辞里选出这次要读的句子。",
-  how5: "白话是帮你读懂的参考，原文放在下面。点「全文」可以读整卦。",
+  how5: "读完原文，想想它和你那件心事有什么关联。点「全文」可以读整卦。",
   coinsHint: "心里想着问题，掷六次，每次三枚，从下往上成卦。",
   tossAll: "一次掷完",
   toss: (n: number) => `掷铜钱（第 ${n}/6 次）`,
@@ -101,22 +94,21 @@ const ZH_HANT: Strings = {
   coins: "擲銅錢", yarrow: "蓍草", manual: "自己擲",
   coinsSub: "最常用", yarrowSub: "古法，一步完成", manualSub: "用手裏的銅錢",
   choose: "選一種起卦方式",
-  step1: "想一件心事，寫下來也行", step2: "選一種起卦方式，得到六爻", step3: "看結果：先看白話，再讀原文",
+  step1: "想一件心事，寫下來也行", step2: "選一種起卦方式，得到六爻", step3: "看結果：讀這一卦的卦辭和爻辭",
   youGot: "你起到的是",
-  saying: "這一卦在說",
-  focus: "這次的重點",
+  saying: "卦辭",
+  focus: "這次重點讀的爻辭",
   alsoRead: "也可以看",
-  orig: "原文",
-  becomes: (n: string, k: string) => `變成「${n}」卦：${k}`,
+  becomes: (n: string) => `變成「${n}」卦`,
   think: "想一想",
-  thinkQ: (k: string) => `「${k}」：放在你那件心事上，它指的是什麼？你現在能做的一小步是什麼？`,
-  thinkNoQ: (k: string) => `「${k}」：最近哪件事和這句話最像？你現在能做的一小步是什麼？`,
+  thinkQ: "把上面的原文放在你那件心事上，慢慢讀兩遍：哪一句讓你想到了什麼？",
+  thinkNoQ: "把上面的原文慢慢讀兩遍：哪一句讓你想到了最近的什麼事？",
   howTitle: "怎麼看這一卦",
   how1: "本卦：起出的卦，六爻從下往上排。",
   how2: "變爻：標 ○ 的是老陽，標 × 的是老陰，它們會變成相反的爻。",
   how3: "之卦：變爻都變過之後得到的卦，有變爻才有。",
   how4: "重點：按朱熹《易學啓蒙》的規則，從卦辭、爻辭裏選出這次要讀的句子。",
-  how5: "白話是幫你讀懂的參考，原文放在下面。點「全文」可以讀整卦。",
+  how5: "讀完原文，想想它和你那件心事有什麼關聯。點「全文」可以讀整卦。",
   coinsHint: "心裏想着問題，擲六次，每次三枚，從下往上成卦。",
   tossAll: "一次擲完",
   toss: (n: number) => `擲銅錢（第 ${n}/6 次）`,
@@ -156,24 +148,22 @@ const EN: Strings = {
   coins: "Coins", yarrow: "Yarrow", manual: "My coins",
   coinsSub: "most common", yarrowSub: "the old way, one tap", manualSub: "coins in your hand",
   choose: "Choose how to cast",
-  step1: "Think of something on your mind; write it down if you like", step2: "Choose how to cast and get six lines", step3: "Read the result: plain words first, then the original",
+  step1: "Think of something on your mind; write it down if you like", step2: "Choose how to cast and get six lines", step3: "Read the result: the judgment and the line texts",
   youGot: "You cast",
   gua: (n: string) => n,
-  saying: "What this hexagram says",
-  focus: "The line to focus on",
+  saying: "The judgment",
+  focus: "The line text to focus on",
   alsoRead: "also read",
-  orig: "Original",
-  origOf: (l: string, x: string) => (l ? `Original (${l}): ${x}` : `Original: ${x}`),
-  becomes: (n: string, k: string) => (k ? `Turns into ${n}: ${k}` : `Turns into ${n}`),
+  becomes: (n: string) => `Turns into ${n}`,
   think: "Think it over",
-  thinkQ: (k: string) => `${k ? `"${k}": ` : ""}What does it point to in what is on your mind? What is one small step you can take now?`,
-  thinkNoQ: (k: string) => `${k ? `"${k}": ` : ""}What in your life is most like this right now? What is one small step you can take?`,
+  thinkQ: "Read the text above twice, slowly, with what is on your mind: which line brings something to mind?",
+  thinkNoQ: "Read the text above twice, slowly: which line reminds you of something in your life right now?",
   howTitle: "How to read this",
   how1: "Primary hexagram: what you cast, lines built from the bottom up.",
   how2: "Changing lines: ○ is old yang, × is old yin; each turns into its opposite.",
   how3: "Relating hexagram: what you get once the changing lines have changed. Only when some lines change.",
   how4: "The focus: chosen from the judgment and line texts by Zhu Xi's rule.",
-  how5: "The plain words help you read; the original is right below. Open 'Full text' for the whole hexagram.",
+  how5: "After reading, think about how it relates to what is on your mind. Open 'Full text' for the whole hexagram.",
   coinsHint: "Hold your question in mind. Six tosses of three coins build the hexagram from the bottom up.",
   tossAll: "Toss all six at once",
   toss: (n: number) => `Toss the coins (${n} of 6)`,
@@ -419,26 +409,6 @@ function renderManual() {
   }
 }
 
-/** Plain words for a hexagram: [key phrase, short note]. */
-function plainHex(n: number): [string, string] {
-  const p = plainOf(n);
-  if (state.script === "en") {
-    // Skip a key phrase that only repeats the English name.
-    const same = p.en[0].toLowerCase() === hexagram(n).name.en.toLowerCase();
-    return [same ? "" : p.en[0], p.en[1]];
-  }
-  const i = state.script === "zh_hant" ? 1 : 0;
-  return [p.key[i], p.plain[i]];
-}
-
-/** Plain words for a selected line: our own note in Chinese, Legge in English. */
-function plainLine(s: SelectedText): string {
-  if (state.script === "en") return s.text.en_legge || "";
-  const p = plainOf(s.hexagram);
-  const ln = s.kind === "use" ? p.lines[6] : p.lines[(s.position || 1) - 1];
-  return ln ? ln[state.script === "zh_hant" ? 1 : 0] : "";
-}
-
 const zhText = (x: Text) => (state.script === "en" ? x.zh_hant : x[zh()]);
 
 /** Line texts first, the leading one before the rest. */
@@ -451,14 +421,11 @@ function renderReading() {
   const r = state.reading!;
   $("result").hidden = false;
   $("steps").hidden = true;
+  $("result").classList.toggle("latin", state.script === "en");
   const q = r.question;
   $("asked").hidden = !q;
   $("asked").textContent = q ? t("asked") + q : "";
-
-  const [key, plain] = plainHex(r.primary.number);
   $("guaName").textContent = t("gua", hexName(r.primary));
-  $("guaKey").textContent = key;
-  $("guaKey").hidden = !key;
 
   drawHex($("primaryHex"), r.primary.binary, r.values);
   caption($("primaryName"), r.primary);
@@ -471,8 +438,9 @@ function renderReading() {
   }
   $("changing").textContent = r.changing_lines.length ? t("changingLines", r.changing_lines) : t("noChange");
 
-  $("guaPlain").textContent = plain;
-  $("guaOrig").textContent = t("origOf", "", zhText(hexagram(r.primary.number).judgment));
+  const judg = $("guaJudgment");
+  clear(judg);
+  judg.appendChild(textBlock(hexagram(r.primary.number).judgment));
 
   const focus = focusTexts(r);
   $("focusBlock").hidden = focus.length === 0;
@@ -480,22 +448,23 @@ function renderReading() {
   clear(texts);
   focus.forEach((s, i) => {
     const item = el("article", "sel" + (i === 0 ? " principal" : ""));
-    if (i > 0) item.appendChild(el("p", "also", t("alsoRead")));
-    item.appendChild(el("p", "plain" + (i === 0 ? " big" : ""), plainLine(s)));
-    item.appendChild(el("p", "orig", t("origOf", selectedLabel(s), zhText(s.text))));
+    const head = el("div", "selhead");
+    head.appendChild(el("span", "sellabel", selectedLabel(s)));
+    if (i > 0) head.appendChild(el("span", "role", t("alsoRead")));
+    item.appendChild(head);
+    item.appendChild(textBlock(s.text));
     texts.appendChild(item);
   });
 
   $("relBlock").hidden = !rel;
   if (rel) {
-    const [rk, rp] = plainHex(rel.number);
-    $("relTitle").textContent = t("becomes", hexName(rel), rk);
-    $("relPlain").textContent = rp;
-    $("relOrig").textContent = t("origOf", "", zhText(hexagram(rel.number).judgment));
+    $("relTitle").textContent = t("becomes", hexName(rel));
+    const rj = $("relJudgment");
+    clear(rj);
+    rj.appendChild(textBlock(hexagram(rel.number).judgment));
   }
 
-  $("thinkText").textContent = q ? t("thinkQ", key) : t("thinkNoQ", key);
-  $("result").classList.toggle("latin", state.script === "en");
+  $("thinkText").textContent = q ? t("thinkQ") : t("thinkNoQ");
 
   const ex = r.selection.explanation;
   $("rule").textContent = t("ruleBy") + (state.script === "en" ? ex.en : ex[zh()]);
@@ -703,36 +672,32 @@ function card(): string {
     ctx.fillText(t("number", r.primary.number), W / 2, nameY + 50);
   }
 
-  // The key phrase, then the focus line (or the judgment) with its plain words.
-  let y = nameY + 150;
-  ctx.fillStyle = red;
-  ctx.font = `600 44px ${state.script === "en" ? SANS : SERIF}`;
-  for (const ln of wrap(ctx, plainHex(r.primary.number)[0] || r.primary.name.en, W - 220).slice(0, 2)) {
-    ctx.fillText(ln, W / 2, y);
-    y += 60;
-  }
-  y += 40;
-  const focus = focusTexts(r)[0];
-  const label = focus ? selectedLabel(focus) : `${nm(r.primary)} · ${t("judgment")}`;
-  const orig = focus ? zhText(focus.text) : zhText(hexagram(r.primary.number).judgment);
-  const gloss = focus ? plainLine(focus) : plainHex(r.primary.number)[1];
-  ctx.fillStyle = "#7a6a58";
-  ctx.font = `30px ${SANS}`;
-  ctx.fillText(label, W / 2, y);
-  y += 64;
-  ctx.fillStyle = ink;
-  ctx.font = `44px ${SERIF}`;
-  for (const ln of wrap(ctx, orig, W - 260).slice(0, 3)) {
-    ctx.fillText(ln, W / 2, y);
+  // Original text only: the judgment, then the focus lines, as many as fit.
+  let y = nameY + 140;
+  const items: [string, Text][] = [[`${nm(r.primary)} · ${t("judgment")}`, hexagram(r.primary.number).judgment]];
+  for (const f of focusTexts(r)) items.push([selectedLabel(f), f.text]);
+  for (const [label, text] of items) {
+    const lines = wrap(ctx, zhText(text), W - 260).slice(0, 3);
+    if (y + 60 + lines.length * 64 > H - 140) break;
+    ctx.fillStyle = red;
+    ctx.font = `600 30px ${SANS}`;
+    ctx.fillText(label, W / 2, y);
     y += 62;
-  }
-  y += 14;
-  ctx.fillStyle = "#5a4a3a";
-  ctx.font = state.script === "en" ? `italic 30px Georgia,serif` : `32px ${SANS}`;
-  for (const ln of wrap(ctx, gloss, W - 260)) {
-    if (y > H - 150) break;
-    ctx.fillText(ln, W / 2, y);
-    y += 48;
+    ctx.fillStyle = ink;
+    ctx.font = `44px ${SERIF}`;
+    for (const ln of wrap(ctx, zhText(text), W - 260).slice(0, 3)) {
+      ctx.fillText(ln, W / 2, y);
+      y += 64;
+    }
+    if (state.script === "en" && text.en_legge) {
+      ctx.font = `italic 26px Georgia,serif`;
+      ctx.fillStyle = "#5a4a3a";
+      for (const ln of wrap(ctx, text.en_legge, W - 260).slice(0, 3)) {
+        ctx.fillText(ln, W / 2, y);
+        y += 36;
+      }
+    }
+    y += 34;
   }
 
   ctx.fillStyle = "#9a8a78";
@@ -746,18 +711,13 @@ function noteBody(): string {
   const s = state.script;
   const lines: string[] = [];
   const name = (h: HexagramSummary) => `${t("number", h.number)} ${s === "en" ? `${h.name.zh_hant} ${h.name.en}` : h.name[zh()]}`;
-  const [key, plain] = plainHex(r.primary.number);
   lines.push(name(r.primary) + (r.relating ? ` → ${name(r.relating)}` : ""));
-  if (key) lines.push(key);
   lines.push(r.changing_lines.length ? t("changingLines", r.changing_lines) : t("noChange"));
   lines.push("");
-  lines.push(plain);
-  lines.push(t("origOf", "", zhText(hexagram(r.primary.number).judgment)));
+  lines.push(`【${t("judgment")}】${zhText(hexagram(r.primary.number).judgment)}`);
   for (const x of focusTexts(r)) {
-    lines.push("");
     lines.push(`【${selectedLabel(x)}】${zhText(x.text)}`);
-    if (s === "en") lines.push(`${x.text.en_legge || ""} (Legge)`);
-    else lines.push(plainLine(x));
+    if (s === "en" && x.text.en_legge) lines.push(`${x.text.en_legge} (Legge)`);
   }
   lines.push("");
   lines.push(s === "en" ? "#IChing #周易 #易经 #中国传统文化" : "#周易 #易经 #传统文化 #国学经典");

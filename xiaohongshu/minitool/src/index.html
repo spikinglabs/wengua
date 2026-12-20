@@ -27,7 +27,7 @@
     <ol id="steps" class="steps">
       <li data-t="step1">想一件心事，写下来也行</li>
       <li data-t="step2">选一种起卦方式，得到六爻</li>
-      <li data-t="step3">看结果：先看白话，再读原文</li>
+      <li data-t="step3">看结果：读这一卦的卦辞和爻辞</li>
     </ol>
     <section id="ask" class="card">
       <label class="label" for="question" data-t="question">带着一件心事来读（可不填）</label>
@@ -70,7 +70,6 @@
       <p id="asked" class="asked" hidden></p>
       <p class="kicker" data-t="youGot">你起到的是</p>
       <p id="guaName" class="gua"></p>
-      <p id="guaKey" class="key"></p>
       <div class="pair">
         <figure class="hex">
           <div id="primaryHex" class="hexagram"></div>
@@ -85,20 +84,18 @@
       <p id="changing" class="changing"></p>
 
       <div class="block">
-        <h2 data-t="saying">这一卦在说</h2>
-        <p id="guaPlain" class="plain"></p>
-        <p id="guaOrig" class="orig"></p>
+        <h2 data-t="saying">卦辞</h2>
+        <div id="guaJudgment"></div>
       </div>
 
       <div id="focusBlock" class="block focus">
-        <h2 data-t="focus">这次的重点</h2>
+        <h2 data-t="focus">这次重点读的爻辞</h2>
         <div id="texts"></div>
       </div>
 
       <div id="relBlock" class="block">
         <h2 id="relTitle"></h2>
-        <p id="relPlain" class="plain"></p>
-        <p id="relOrig" class="orig"></p>
+        <div id="relJudgment"></div>
       </div>
 
       <div class="block think">
@@ -113,7 +110,7 @@
           <li data-t="how2">变爻：标 ○ 的是老阳，标 × 的是老阴，它们会变成相反的爻。</li>
           <li data-t="how3">之卦：变爻都变过之后得到的卦，有变爻才有。</li>
           <li data-t="how4">重点：按朱熹《易学启蒙》的规则，从卦辞、爻辞里选出这次要读的句子。</li>
-          <li data-t="how5">白话是帮你读懂的参考，原文放在下面。点「全文」可以读整卦。</li>
+          <li data-t="how5">读完原文，想想它和你那件心事有什么关联。点「全文」可以读整卦。</li>
         </ul>
         <p id="rule" class="rule"></p>
       </details>
